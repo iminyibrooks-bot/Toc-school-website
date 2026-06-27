@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torch of Charity (T.O.C.) | Kitengela</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      blue:  '#1a56a0',
+      gold:  '#D4A017',
+      light: '#EEF4FB',
+      cream: '#FDF9F3',
+      muted: '#5A6A80',
+      dark:  '#111827',
+    },
+    fontFamily: {
+      display: ['"Playfair Display"','Georgia','serif'],
+      body:    ['Inter','sans-serif'],
+    }
+  }}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#FDF9F3;color:#111827;overflow-x:hidden}
+
+/* ── HERO SLIDER ── */
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.slide.active{opacity:1;pointer-events:auto}
+
+/* ── NAV LINK ── */
+.nl{position:relative;padding-bottom:2px}
+.nl::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:#D4A017;border-radius:2px;transition:width .25s ease}
+.nl:hover::after{width:100%}
+
+/* ── MARQUEE ── */
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.roll-inner{display:flex;width:max-content;animation:roll 32s linear infinite}
+.roll-wrap:hover .roll-inner{animation-play-state:paused}
+
+/* ── REVEAL ── */
+.rev{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.rev.on{opacity:1;transform:none}
+
+/* ── PROGRESS BAR ── */
+.pbar-fill{height:100%;background:#D4A017;width:0;border-radius:4px;transition:width 4.5s linear}
+
+/* ── PULSE ── */
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.6)}}
+.pulse{animation:pulse 2s ease infinite}
+
+/* ── PROGRAM CARD ── */
+.prog-card{position:relative;overflow:hidden;border-radius:1.25rem;cursor:pointer}
+.prog-card img{transition:transform .45s ease}
+.prog-card:hover img{transform:scale(1.06)}
+.prog-card .overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(17,24,39,.85) 45%,rgba(17,24,39,.1) 100%);transition:background .3s}
+.prog-card:hover .overlay{background:linear-gradient(to top,rgba(26,86,160,.88) 50%,rgba(26,86,160,.15) 100%)}
+
+/* ── EXTRA CARD (co-curricular) ── */
+.ec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:1rem;padding:1.5rem 1.25rem;text-align:center;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.ec-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(26,86,160,.13);border-color:#1a56a0}
+.ec-icon{width:56px;height:56px;border-radius:50%;background:#EEF3FB;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 1rem;transition:background .25s,transform .25s}
+.ec-card:hover .ec-icon{background:#1a56a0;transform:scale(1.12)}
+.ec-card:hover .ec-icon span{filter:brightness(0) invert(1)}
+
+/* ── WHY CARD ── */
+.why-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:1rem;padding:1.5rem;transition:transform .25s,box-shadow .25s,border-color .25s}
+.why-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(26,86,160,.11);border-color:#1a56a0}
+.why-icon{width:48px;height:48px;border-radius:.75rem;background:#EEF3FB;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.9rem;transition:background .25s,transform .25s}
+.why-card:hover .why-icon{background:#1a56a0;transform:rotate(-4deg) scale(1.1)}
+.why-card:hover .why-icon span{filter:brightness(0) invert(1)}
+
+/* ── FEE ROW ── */
+.fr:nth-child(even){background:#EEF3FB}
+.fr:hover{background:rgba(212,160,23,.09)}
+.fr{transition:background .2s}
+
+/* ── WHATSAPP FLOAT ── */
+.wa-btn{position:fixed;bottom:22px;right:22px;z-index:100;width:52px;height:52px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.45);transition:transform .2s,box-shadow .2s}
+.wa-btn:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(37,211,102,.6)}
+
+/* ── DOTS ── */
+.dot-btn{height:8px;border-radius:4px;cursor:pointer;transition:all .3s ease;border:none;padding:0}
+</style>
+</head>
+<body>
+
+<!-- ════ WHATSAPP FLOAT ════ -->
+<a href="https://wa.me/254700000000?text=Hello%20T.O.C.!%20I%20would%20like%20to%20enquire%20about%20admission." target="_blank" class="wa-btn" title="Chat with Admissions">
+  <svg viewBox="0 0 32 32" width="26" fill="white"><path d="M16 2C8.268 2 2 8.268 2 16c0 2.494.654 4.835 1.8 6.86L2 30l7.354-1.774A13.934 13.934 0 0016 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm0 25.6a11.56 11.56 0 01-5.88-1.604l-.42-.252-4.364 1.052 1.08-4.252-.276-.436A11.576 11.576 0 014.4 16C4.4 9.59 9.59 4.4 16 4.4S27.6 9.59 27.6 16 22.41 27.6 16 27.6zm6.34-8.7c-.348-.174-2.058-1.014-2.378-1.13-.32-.116-.552-.174-.784.174-.232.348-.9 1.13-1.103 1.362-.202.232-.406.26-.754.086-.348-.174-1.47-.542-2.8-1.726-1.034-.924-1.732-2.064-1.934-2.412-.202-.348-.022-.536.152-.71.156-.156.348-.406.522-.608.174-.204.232-.348.348-.58.116-.232.058-.436-.03-.61-.086-.174-.784-1.89-1.074-2.588-.282-.68-.572-.588-.784-.6-.202-.01-.436-.013-.668-.013-.232 0-.38.05-.58.27s-.76.74-.76 1.81.78 2.1.88 2.25c.11.15 1.54 2.34 3.73 3.29.52.22.93.36 1.24.46.52.17 1.0.14 1.37.09.42-.06 1.29-.53 1.47-1.04.18-.51.18-.95.13-1.04-.05-.09-.19-.15-.41-.26z"/></svg>
+</a>
+
+<!-- ════ NAV ════ -->
+<nav id="mainnav" class="sticky top-0 z-50 bg-white/96 backdrop-blur-md border-b border-gray-100 transition-shadow duration-300">
+  <div class="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
+    <a href="#" class="flex items-center gap-3 shrink-0">
+      <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-lg ring-2 ring-yellow-400/30" style="background:#1a56a0">🔥</div>
+      <div class="leading-tight">
+        <div class="text-[13px] font-bold tracking-tight text-dark" style="font-family:'Playfair Display',serif;color:#1a56a0">TORCH OF CHARITY</div>
+        <div class="text-[9px] tracking-widest uppercase" style="color:#D4A017">Learning Through Doing · Kitengela</div>
+      </div>
+    </a>
+    <div class="hidden md:flex items-center gap-7 text-[13px] font-medium" style="color:#5A6A80">
+      <a href="#programs" class="nl hover:text-dark" style="--c:#D4A017">Programs</a>
+      <a href="#extra"    class="nl hover:text-dark">Co-Curricular</a>
+      <a href="#fees"     class="nl hover:text-dark">Fees</a>
+      <a href="#enroll"   class="nl hover:text-dark">Enroll</a>
+    </div>
+    <a href="#enroll" class="shrink-0 text-white text-[12px] font-bold px-5 py-2.5 rounded-full transition-colors" style="background:#1a56a0" onmouseover="this.style.background='#153a8a'" onmouseout="this.style.background='#1a56a0'">
+      Enquire Now
+    </a>
+  </div>
+</nav>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 1 · HERO + FULL-WIDTH SLIDER
+════════════════════════════════════════ -->
+<section style="min-height:90vh;position:relative;background:#1a56a0;overflow:hidden;display:flex;align-items:center">
+
+  <!-- Full-bleed slider behind everything -->
+  <div style="position:absolute;inset:0" id="slider-wrap">
+
+    <!-- Slide 1: African children sitting in classroom — Doug Linstedt ✅ -->
+    <div class="slide active">
+      <img src="https://images.unsplash.com/photo-1473649085228-583485e6e4d7?w=1400&q=85&auto=format&fit=crop"
+           alt="African school children in classroom"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 40%">
+    </div>
+    <!-- Slide 2: African boy writing near girl in class — Santi Vedrí ✅ -->
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=1400&q=85&auto=format&fit=crop"
+           alt="African children writing in modern classroom"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 30%">
+    </div>
+    <!-- Slide 3: African teacher standing with children — Emmanuel Ikwuegbu ✅ -->
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1632215861513-130b66fe97f4?w=1400&q=85&auto=format&fit=crop"
+           alt="African teacher with school children"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 25%">
+    </div>
+    <!-- Slide 4: African twin boys in school — TopSphere Media ✅ -->
+    <div class="slide">
+      <img src="https://images.unsplash.com/photo-1548102245-c79dbcfa9f92?w=1400&q=85&auto=format&fit=crop"
+           alt="African school boys happy"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 30%">
+    </div>
+
+    <!-- Gradient left overlay so text stays readable -->
+    <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(26,86,160,.9) 0%,rgba(26,86,160,.68) 45%,rgba(26,86,160,.15) 100%)"></div>
+  </div>
+
+  <!-- Hero copy — left side -->
+  <div style="position:relative;z-index:10;width:100%;max-width:72rem;margin:0 auto;padding:5rem 1.5rem">
+    <div style="max-width:36rem">
+
+      <span style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(253,220,120,.9);margin-bottom:1.4rem">
+        <span style="width:8px;height:8px;border-radius:50%;background:#FDC720" class="pulse"></span>
+        Admissions Open · Kitengela, Kajiado
+      </span>
+
+      <h1 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900;line-height:1.1;letter-spacing:-.02em;font-size:clamp(2.1rem,5.5vw,3.5rem);margin-bottom:1.2rem">
+        Watch Your Child<br>
+        Grow, Smile &<br>
+        <span style="color:#FDC720;font-style:italic">Truly Shine Here.</span>
+      </h1>
+
+      <p style="color:rgba(255,255,255,.72);font-size:15px;line-height:1.75;max-width:30rem;margin-bottom:2rem">
+        At T.O.C. we celebrate every milestone — from the first word to the last exam. We are proud and happy to walk every step of your child's school journey right here in Kitengela.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:2.5rem">
+        <a href="#enroll" style="background:#FDC720;color:#1a56a0;font-weight:700;font-size:13px;padding:.8rem 1.6rem;border-radius:100px;text-decoration:none;transition:background .2s;box-shadow:0 4px 16px rgba(253,199,32,.4)" onmouseover="this.style.background='#f5b800'" onmouseout="this.style.background='#FDC720'">
+          🏫 Book a School Visit
+        </a>
+        <a href="#programs" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:600;font-size:13px;padding:.8rem 1.6rem;border-radius:100px;text-decoration:none;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+          See Our Programs
+        </a>
+      </div>
+
+      <!-- Trust row -->
+      <div style="display:flex;align-items:center;gap:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.15)">
+        <div style="text-align:center">
+          <div style="font-family:'Playfair Display',serif;color:#FDC720;font-size:1.6rem;font-weight:900">CBC</div>
+          <div style="color:rgba(255,255,255,.45);font-size:10px;margin-top:2px">Curriculum</div>
+        </div>
+        <div style="width:1px;height:36px;background:rgba(255,255,255,.15)"></div>
+        <div style="text-align:center">
+          <div style="font-family:'Playfair Display',serif;color:#FDC720;font-size:1.6rem;font-weight:900">94%</div>
+          <div style="color:rgba(255,255,255,.45);font-size:10px;margin-top:2px">Pass Rate</div>
+        </div>
+        <div style="width:1px;height:36px;background:rgba(255,255,255,.15)"></div>
+        <div style="text-align:center">
+          <div style="font-size:1.6rem">🇰🇪</div>
+          <div style="color:rgba(255,255,255,.45);font-size:10px;margin-top:2px">Kitengela Proud</div>
+        </div>
+        <div style="width:1px;height:36px;background:rgba(255,255,255,.15)"></div>
+        <div style="text-align:center">
+          <div style="font-family:'Playfair Display',serif;color:#FDC720;font-size:1.6rem;font-weight:900">TSC</div>
+          <div style="color:rgba(255,255,255,.45);font-size:10px;margin-top:2px">Certified Staff</div>
+        </div>
+      </div>
+
+      <!-- Slider controls -->
+      <div style="display:flex;align-items:center;gap:10px;margin-top:1.8rem">
+        <button onclick="prev()" style="width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.6);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='transparent'">←</button>
+        <div style="display:flex;gap:6px" id="dots-wrap">
+          <button class="dot-btn" style="width:24px;background:#FDC720" onclick="go(0)"></button>
+          <button class="dot-btn" style="width:8px;background:rgba(255,255,255,.3)" onclick="go(1)"></button>
+          <button class="dot-btn" style="width:8px;background:rgba(255,255,255,.3)" onclick="go(2)"></button>
+          <button class="dot-btn" style="width:8px;background:rgba(255,255,255,.3)" onclick="go(3)"></button>
+        </div>
+        <button onclick="next()" style="width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.6);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='transparent'">→</button>
+        <!-- Progress -->
+        <div style="flex:1;height:3px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden">
+          <div id="pbar" class="pbar-fill"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ TICKER ════ -->
+<div style="background:#D4A017;overflow:hidden;padding:.65rem 0" class="roll-wrap select-none">
+  <div class="roll-inner" style="color:#fff;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">
+    <span style="padding:0 1.5rem">🔥 T.O.C. Kitengela</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">CBC Curriculum</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">Playgroup to Grade 9</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">Admissions Open</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">TSC Certified Teachers</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">School Transport · Kitengela</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">🔥 T.O.C. Kitengela</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">CBC Curriculum</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">Playgroup to Grade 9</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">Admissions Open</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">TSC Certified Teachers</span><span style="padding:0 .75rem">·</span>
+    <span style="padding:0 1.5rem">School Transport · Kitengela</span><span style="padding:0 .75rem">·</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     VISION · MISSION
+════════════════════════════════════════ -->
+<section style="background:#fff;padding:3.5rem 0">
+  <div class="max-w-6xl mx-auto px-6 rev">
+
+    <div style="text-align:center;margin-bottom:2rem">
+      <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#D4A017">Who We Are</span>
+      <h2 style="font-family:'Playfair Display',serif;color:#1a56a0;font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:900;margin-top:.4rem">
+        Our Motto, Vision &amp; Mission
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <div style="border-left:4px solid #FDC720;padding:1rem 1.2rem;background:#FDF9F3;border-radius:0 .75rem .75rem 0">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#D4A017;margin-bottom:.4rem">Motto</div>
+        <p style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:#1a56a0;font-style:italic">"Learning Through Doing"</p>
+      </div>
+
+      <div style="border-left:4px solid #1a56a0;padding:1rem 1.2rem;background:#EEF4FB;border-radius:0 .75rem .75rem 0">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#1a56a0;margin-bottom:.4rem">Vision</div>
+        <p style="font-size:13px;color:#374151;line-height:1.7">To be an exemplary school that produces integrally educated learners in Academic Excellence, Religious Well Being, and High Disciplinary Standards.</p>
+      </div>
+
+      <div style="border-left:4px solid #1a56a0;padding:1rem 1.2rem;background:#EEF4FB;border-radius:0 .75rem .75rem 0">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#1a56a0;margin-bottom:.4rem">Mission</div>
+        <p style="font-size:13px;color:#374151;line-height:1.7">To promote Excellence in Intellectual Growth, Practical Skills, Competency and Values.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 2 · PROGRAMS
+════════════════════════════════════════ -->
+<section id="programs" class="max-w-6xl mx-auto px-6 py-16 md:py-20 rev">
+  <div style="margin-bottom:2.5rem">
+    <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#D4A017">What We Offer</span>
+    <h2 style="font-family:'Playfair Display',serif;color:#1a56a0;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;margin-top:.4rem;line-height:1.2">Academic Programs</h2>
+    <p style="color:#5A6A80;font-size:14px;margin-top:.5rem">Quality education tailored for every stage of your child's growth.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+    <!-- Pre-primary: African boy writing near girl — Santi Vedrí ✅ small kids in class -->
+    <div class="prog-card" style="height:340px">
+      <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=700&q=85&auto=format&fit=crop"
+           alt="Young African children writing in class"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 35%">
+      <div class="overlay"></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:1.4rem">
+        <span style="display:inline-block;background:#FDC720;color:#1a56a0;font-size:11px;font-weight:700;padding:.3rem .75rem;border-radius:100px;margin-bottom:.6rem">Ages 3–5</span>
+        <h3 style="font-family:'Playfair Display',serif;color:#fff;font-size:1.2rem;font-weight:800;margin-bottom:.4rem">Pre-primary Education</h3>
+        <p style="color:rgba(255,255,255,.72);font-size:12.5px;line-height:1.6">Play, song, and structured discovery — we set the right foundation from day one.</p>
+      </div>
+    </div>
+
+    <!-- Primary: African children sitting in classroom — Doug Linstedt ✅ -->
+    <div class="prog-card" style="height:340px">
+      <img src="https://images.unsplash.com/photo-1473649085228-583485e6e4d7?w=700&q=85&auto=format&fit=crop"
+           alt="African primary school children in classroom"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 40%">
+      <div class="overlay"></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:1.4rem">
+        <span style="display:inline-block;background:#FDC720;color:#1a56a0;font-size:11px;font-weight:700;padding:.3rem .75rem;border-radius:100px;margin-bottom:.6rem">Grade 1–6</span>
+        <h3 style="font-family:'Playfair Display',serif;color:#fff;font-size:1.2rem;font-weight:800;margin-bottom:.4rem">Primary Education</h3>
+        <p style="color:rgba(255,255,255,.72);font-size:12.5px;line-height:1.6">Strong CBC fundamentals — literacy, numeracy, science, and character built together.</p>
+      </div>
+    </div>
+
+    <!-- Junior Secondary: African teacher with older students — Emmanuel Ikwuegbu ✅ -->
+    <div class="prog-card" style="height:340px">
+      <img src="https://images.unsplash.com/photo-1632215861513-130b66fe97f4?w=700&q=85&auto=format&fit=crop"
+           alt="African teacher with junior secondary students"
+           style="width:100%;height:100%;object-fit:cover;object-position:center 20%">
+      <div class="overlay"></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:1.4rem">
+        <span style="display:inline-block;background:#FDC720;color:#1a56a0;font-size:11px;font-weight:700;padding:.3rem .75rem;border-radius:100px;margin-bottom:.6rem">Grade 7–9</span>
+        <h3 style="font-family:'Playfair Display',serif;color:#fff;font-size:1.2rem;font-weight:800;margin-bottom:.4rem">Junior Secondary</h3>
+        <p style="color:rgba(255,255,255,.72);font-size:12.5px;line-height:1.6">Focused prep for senior school — mentorship, discipline, and results that speak.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 3 · CO-CURRICULAR
+════════════════════════════════════════ -->
+<section id="extra" style="background:#EEF3FB;padding:4rem 0">
+  <div class="max-w-6xl mx-auto px-6 rev">
+
+    <div style="margin-bottom:2.5rem;text-align:center">
+      <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#D4A017">Beyond Academics</span>
+      <h2 style="font-family:'Playfair Display',serif;color:#1a56a0;font-size:clamp(1.8rem,4vw,2.4rem);font-weight:900;margin-top:.4rem">Co-Curricular Activities</h2>
+      <p style="color:#5A6A80;font-size:14px;margin-top:.4rem">Developing every talent, building every child.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+      <div class="ec-card">
+        <div class="ec-icon"><span>🏊</span></div>
+        <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.3rem">Swimming</div>
+        <div style="font-size:11.5px;color:#5A6A80;line-height:1.5">Technique, fitness & water confidence</div>
+      </div>
+
+      <div class="ec-card">
+        <div class="ec-icon"><span>⚽</span></div>
+        <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.3rem">Football</div>
+        <div style="font-size:11.5px;color:#5A6A80;line-height:1.5">Teamwork, strategy & competitive spirit</div>
+      </div>
+
+      <div class="ec-card">
+        <div class="ec-icon"><span>🎨</span></div>
+        <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.3rem">Art & Craft</div>
+        <div style="font-size:11.5px;color:#5A6A80;line-height:1.5">Creativity, expression & fine motor skills</div>
+      </div>
+
+      <div class="ec-card">
+        <div class="ec-icon"><span>🎵</span></div>
+        <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.3rem">Music</div>
+        <div style="font-size:11.5px;color:#5A6A80;line-height:1.5">Voice, instruments & performance</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 4 · WHY US + PARENT QUOTE
+════════════════════════════════════════ -->
+<section style="padding:4rem 0">
+  <div class="max-w-6xl mx-auto px-6 rev">
+
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#D4A017">Why Parents Choose Us</span>
+      <h2 style="font-family:'Playfair Display',serif;color:#1a56a0;font-size:clamp(1.8rem,4vw,2.4rem);font-weight:900;margin-top:.4rem">Why Choose T.O.C.?</h2>
+    </div>
+
+    <!-- Badge pills like Olive School -->
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:2.5rem">
+      <span style="background:#1a56a0;color:#fff;font-size:12px;font-weight:700;padding:.55rem 1.2rem;border-radius:100px">AE – Academic Excellence</span>
+      <span style="background:#1a56a0;color:#fff;font-size:12px;font-weight:700;padding:.55rem 1.2rem;border-radius:100px">TSC – Certified Teachers</span>
+      <span style="background:#1a56a0;color:#FDC720;font-size:12px;font-weight:700;padding:.55rem 1.2rem;border-radius:100px">CBC – Curriculum Ready</span>
+      <span style="background:#1a56a0;color:#fff;font-size:12px;font-weight:700;padding:.55rem 1.2rem;border-radius:100px">SF – Safe & Friendly</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+
+      <div class="why-card">
+        <div class="why-icon"><span>👩‍🏫</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Experienced Teachers</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">Our teachers mentor and inspire — they know every child by name and nurture each one towards their best.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon"><span>💰</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Affordable & Honest Fees</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">Competitive fee structure with zero hidden costs. Quality education that is accessible for every Kitengela family.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon"><span>🌿</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Conducive Environment</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">A safe, nurturing space right in the heart of our community where children feel at home every single day.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon"><span>📋</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Full CBC Curriculum</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">KICD-aligned and properly delivered. Your child will be confident and ready for every transition ahead.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon"><span>🚌</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Safe School Transport</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">Vetted drivers and dedicated child-minders on every route across Kitengela. Your child travels safely, always.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-icon"><span>🏆</span></div>
+        <div style="font-weight:700;font-size:14px;color:#111827;margin-bottom:.4rem">Holistic Development</div>
+        <p style="font-size:13px;color:#5A6A80;line-height:1.65">Academics plus co-curriculars equals a well-rounded child — confident in the classroom and in life.</p>
+      </div>
+
+    </div>
+
+    <!-- Parent quote -->
+    <div style="background:#EEF3FB;border:1.5px solid #d0ddf5;border-left:4px solid #1a56a0;border-radius:1rem;padding:1.75rem;max-width:680px;margin:0 auto;text-align:center">
+      <div style="font-size:2rem;color:#1a56a0;font-family:'Playfair Display',serif;font-weight:900;line-height:1;margin-bottom:.5rem">"</div>
+      <p style="font-size:14.5px;color:#111827;line-height:1.75;font-style:italic">
+        My son used to dread Mondays. Now he wakes up asking if today is a school day. T.O.C. changed everything — <strong style="font-style:normal">the teachers genuinely care about each child.</strong>
+      </p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:1.2rem">
+        <div style="width:34px;height:34px;border-radius:50%;background:#1a56a0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">WM</div>
+        <div style="text-align:left">
+          <div style="font-size:13px;font-weight:600;color:#111827">Wanjiku M.</div>
+          <div style="font-size:11px;color:#5A6A80">Mama wa Grade 4 · Kitengela</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 5 · FEES & TRANSPORT
+════════════════════════════════════════ -->
+<section id="fees" style="background:#EEF4FB;padding:4rem 0">
+  <div class="max-w-6xl mx-auto px-6 rev">
+
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#D4A017">No Surprises</span>
+      <h2 style="font-family:'Playfair Display',serif;color:#1a56a0;font-size:clamp(1.8rem,4vw,2.4rem);font-weight:900;margin-top:.4rem">School Fees & Transport</h2>
+      <p style="color:#5A6A80;font-size:14px;margin-top:.4rem">Transparent pricing — what you see here is what you pay.</p>
+    </div>
+
+    <!-- 3-column unified grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Col 1: Tuition -->
+      <div style="background:#fff;border:1.5px solid #dce8f5;border-radius:1.1rem;overflow:hidden;display:flex;flex-direction:column">
+        <div style="background:#1a56a0;padding:1rem 1.4rem;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:700;font-size:13px;color:#fff">📚 Termly Tuition</span>
+          <a href="#" style="font-size:10.5px;color:#FDC720;font-weight:600;text-decoration:none">Full PDF ↓</a>
+        </div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;flex:1">
+          <tbody>
+            <tr class="fr"><td style="padding:.9rem 1.2rem;font-weight:500;color:#111827">Preschool <span style="color:#5A6A80;font-size:11.5px">(PP – PP2)</span></td><td style="padding:.9rem 1.2rem;text-align:right;font-weight:800;color:#1a56a0">KES 8,500</td></tr>
+            <tr class="fr"><td style="padding:.9rem 1.2rem;font-weight:500;color:#111827">Lower Primary <span style="color:#5A6A80;font-size:11.5px">(Gr 1–3)</span></td><td style="padding:.9rem 1.2rem;text-align:right;font-weight:800;color:#1a56a0">KES 11,000</td></tr>
+            <tr class="fr"><td style="padding:.9rem 1.2rem;font-weight:500;color:#111827">Upper Primary <span style="color:#5A6A80;font-size:11.5px">(Gr 4–6)</span></td><td style="padding:.9rem 1.2rem;text-align:right;font-weight:800;color:#1a56a0">KES 13,500</td></tr>
+            <tr class="fr"><td style="padding:.9rem 1.2rem;font-weight:500;color:#111827">Junior Secondary <span style="color:#5A6A80;font-size:11.5px">(Gr 7–9)</span></td><td style="padding:.9rem 1.2rem;text-align:right;font-weight:800;color:#1a56a0">KES 16,000</td></tr>
+          </tbody>
+        </table>
+        <div style="padding:.7rem 1.2rem;background:#f0f5fb;border-top:1px solid #dce8f5">
+          <p style="font-size:10.5px;color:#5A6A80;font-style:italic">Payable start of term. Sibling discounts available.</p>
+        </div>
+      </div>
+
+      <!-- Col 2: Transport -->
+      <div style="background:#fff;border:1.5px solid #dce8f5;border-radius:1.1rem;overflow:hidden;display:flex;flex-direction:column">
+        <div style="background:#1a56a0;padding:1rem 1.4rem">
+          <span style="font-weight:700;font-size:13px;color:#fff">🚌 School Transport</span>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.6);margin-top:.2rem">Per term · GPS-monitored vans</div>
+        </div>
+        <div style="padding:1.2rem;display:flex;flex-direction:column;gap:.7rem;flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:#EEF4FB;border-radius:.7rem;border-left:3px solid #1a56a0">
+            <div><div style="font-weight:700;font-size:13px;color:#111827">Zone A</div><div style="font-size:11.5px;color:#5A6A80">Kitengela Town Centre</div></div>
+            <span style="font-weight:800;color:#1a56a0;font-size:14px">KES 2,500</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:#EEF4FB;border-radius:.7rem;border-left:3px solid #1a56a0">
+            <div><div style="font-weight:700;font-size:13px;color:#111827">Zone B</div><div style="font-size:11.5px;color:#5A6A80">Yukos, New Valley</div></div>
+            <span style="font-weight:800;color:#1a56a0;font-size:14px">KES 3,500</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:#EEF4FB;border-radius:.7rem;border-left:3px solid #1a56a0">
+            <div><div style="font-weight:700;font-size:13px;color:#111827">Zone C</div><div style="font-size:11.5px;color:#5A6A80">Acacia, Milimani</div></div>
+            <span style="font-weight:800;color:#1a56a0;font-size:14px">KES 4,500</span>
+          </div>
+        </div>
+        <div style="padding:.7rem 1.2rem;background:#f0f5fb;border-top:1px solid #dce8f5">
+          <p style="font-size:10.5px;color:#5A6A80;font-style:italic">Vetted drivers · dedicated child-minders on every route.</p>
+        </div>
+      </div>
+
+      <!-- Col 3: How to Pay — same card family, blue header -->
+      <div style="background:#fff;border:1.5px solid #dce8f5;border-radius:1.1rem;overflow:hidden;display:flex;flex-direction:column">
+        <div style="background:#1a56a0;padding:1rem 1.4rem">
+          <span style="font-weight:700;font-size:13px;color:#fff">💳 How to Pay</span>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.6);margin-top:.2rem">Official channels only</div>
+        </div>
+        <div style="padding:1.2rem;display:flex;flex-direction:column;gap:1rem;flex:1">
+
+          <!-- M-Pesa -->
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:.9rem 1rem;background:#EEF4FB;border-radius:.7rem;border-left:3px solid #25D366">
+            <div style="width:36px;height:36px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg viewBox="0 0 20 20" width="18" fill="white"><path d="M10 1C5.03 1 1 5.03 1 10c0 1.56.41 3.02 1.13 4.29L1 19l4.86-1.12C7.1 18.61 8.52 19 10 19c4.97 0 9-4.03 9-9S14.97 1 10 1zm0 16.38c-1.36 0-2.63-.37-3.73-.99l-.27-.16-2.73.66.68-2.66-.18-.28A7.345 7.345 0 012.63 10C2.63 5.92 6.0 2.63 10 2.63c4.0 0 7.38 3.29 7.38 7.37 0 4.08-3.38 7.38-7.38 7.38zm4.04-5.44c-.22-.11-1.29-.63-1.49-.7-.2-.07-.34-.11-.49.11-.15.22-.56.7-.69.85-.13.15-.26.16-.48.05-.22-.11-.92-.34-1.75-1.08-.65-.58-1.08-1.29-1.21-1.51-.13-.22-.01-.34.1-.44.1-.1.22-.26.33-.38.11-.13.15-.22.22-.36.07-.15.04-.27-.02-.38-.06-.11-.49-1.18-.67-1.62-.18-.42-.36-.37-.49-.37h-.42c-.15 0-.38.05-.58.27s-.76.74-.76 1.81.78 2.1.88 2.25c.11.15 1.54 2.34 3.73 3.29.52.22.93.36 1.24.46.52.17 1.0.14 1.37.09.42-.06 1.29-.53 1.47-1.04.18-.51.18-.95.13-1.04-.05-.09-.19-.15-.41-.26z"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.2rem">M-Pesa Paybill</div>
+              <div style="font-size:11.5px;color:#5A6A80">Business No: <strong style="color:#111827;font-family:monospace">XXXXXX</strong></div>
+              <div style="font-size:11px;color:#5A6A80;margin-top:.15rem">Account: Child's Full Name</div>
+            </div>
+          </div>
+
+          <!-- Bank -->
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:.9rem 1rem;background:#EEF4FB;border-radius:.7rem;border-left:3px solid #1a56a0">
+            <div style="width:36px;height:36px;background:#1a56a0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem">🏦</div>
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#111827;margin-bottom:.2rem">KCB Bank Transfer</div>
+              <div style="font-size:11.5px;color:#5A6A80">Torch of Charity School Accounts</div>
+              <div style="font-size:11px;color:#1a56a0;font-family:monospace;font-weight:700;margin-top:.15rem">XXXXXXXXXXXXX</div>
+            </div>
+          </div>
+
+        </div>
+        <div style="padding:.7rem 1.2rem;background:#f0f5fb;border-top:1px solid #dce8f5">
+          <p style="font-size:10.5px;color:#5A6A80;font-style:italic">Send your slip via WhatsApp for instant digital receipt.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     SECTION 6 · ENROLL CTA + FOOTER
+════════════════════════════════════════ -->
+<section id="enroll" style="background:#1a56a0">
+  <div class="max-w-6xl mx-auto px-6 py-16 md:py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center rev">
+
+      <!-- CTA -->
+      <div>
+        <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(253,199,32,.75)">Start the Journey</span>
+        <h2 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;margin-top:.5rem">
+          Your child's best<br>school years start<br>
+          <span style="color:#FDC720;font-style:italic">right here in Kitengela.</span>
+        </h2>
+        <p style="color:rgba(255,255,255,.65);font-size:14.5px;line-height:1.75;margin-top:1rem;max-width:26rem">
+          We have limited slots for the upcoming term. Come visit — meet the teachers, see the classrooms, and let your child feel it for themselves. No pressure, just warmth.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:1.75rem">
+          <a href="https://forms.google.com/your-form-link" target="_blank" style="background:#FDC720;color:#1a56a0;font-weight:700;font-size:13px;padding:.85rem 1.7rem;border-radius:100px;text-decoration:none;transition:background .2s;box-shadow:0 4px 16px rgba(253,199,32,.35)" onmouseover="this.style.background='#f5b800'" onmouseout="this.style.background='#FDC720'">
+            🚀 Apply Online
+          </a>
+          <a href="https://wa.me/254700000000" target="_blank" style="background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:13px;padding:.85rem 1.7rem;border-radius:100px;text-decoration:none;transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.12)'">
+            💬 WhatsApp Us
+          </a>
+        </div>
+        <p style="color:rgba(255,255,255,.35);font-size:12px;margin-top:1.2rem">📞 <span style="font-family:monospace;color:rgba(255,255,255,.6)">+254 700 000 000</span> &nbsp;·&nbsp; Mon–Fri 8am–5pm · Sat 9am–1pm</p>
+      </div>
+
+      <!-- Contact cards -->
+      <div style="display:flex;flex-direction:column;gap:.9rem">
+        <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:1rem;padding:1.3rem;transition:background .2s;cursor:default" onmouseover="this.style.background='rgba(255,255,255,.16)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#FDC720;margin-bottom:.6rem">📍 Visit Us</div>
+          <p style="color:rgba(255,255,255,.7);font-size:13.5px;line-height:1.7">Kitengela Town, Kajiado County, Kenya<br>Along [Road Name] · Near [Landmark]<br><span style="font-size:11px;color:rgba(255,255,255,.4)">Gates open: Mon–Fri 7:30 AM – 5:00 PM</span></p>
+        </div>
+        <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:1rem;padding:1.3rem;transition:background .2s;cursor:default" onmouseover="this.style.background='rgba(255,255,255,.16)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#FDC720;margin-bottom:.6rem">✉️ Reach Us</div>
+          <p style="color:rgba(255,255,255,.7);font-size:13.5px">Phone: <strong style="color:#fff;font-family:monospace">+254 700 000 000</strong></p>
+          <p style="color:rgba(255,255,255,.7);font-size:13.5px;margin-top:.35rem">Email: <strong style="color:#fff">admissions@toc.ac.ke</strong></p>
+        </div>
+        <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:1rem;padding:1.3rem">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#FDC720;margin-bottom:.75rem">📲 Follow Our School Life</div>
+          <div style="display:flex;gap:1rem">
+            <a href="#" style="color:rgba(255,255,255,.6);font-size:13px;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#FDC720'" onmouseout="this.style.color='rgba(255,255,255,.6)'">Facebook</a>
+            <span style="color:rgba(255,255,255,.2)">·</span>
+            <a href="#" style="color:rgba(255,255,255,.6);font-size:13px;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#FDC720'" onmouseout="this.style.color='rgba(255,255,255,.6)'">Instagram</a>
+            <span style="color:rgba(255,255,255,.2)">·</span>
+            <a href="#" style="color:rgba(255,255,255,.6);font-size:13px;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#FDC720'" onmouseout="this.style.color='rgba(255,255,255,.6)'">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer bar -->
+  <div style="border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2);padding:1.1rem 1.5rem">
+    <div class="max-w-6xl mx-auto" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem">
+      <p style="font-size:11px;color:rgba(255,255,255,.3)">© 2026 Torch of Charity (T.O.C.) · Kitengela, Kajiado County, Kenya. All Rights Reserved.</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.2);font-style:italic">Elimu ni Mwanga 🔥</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════ JAVASCRIPT ════ -->
+<script>
+// ── SLIDER ──────────────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const dotBtns = document.querySelectorAll('#dots-wrap .dot-btn');
+const pbar    = document.getElementById('pbar');
+let cur = 0, timer;
+
+function setSlide(n) {
+  slides[cur].classList.remove('active');
+  dotBtns[cur].style.width = '8px';
+  dotBtns[cur].style.background = 'rgba(255,255,255,.3)';
+  cur = (n + slides.length) % slides.length;
+  slides[cur].classList.add('active');
+  dotBtns[cur].style.width = '24px';
+  dotBtns[cur].style.background = '#FDC720';
+  // reset bar
+  pbar.style.transition = 'none';
+  pbar.style.width = '0%';
+  setTimeout(() => { pbar.style.transition = 'width 4.5s linear'; pbar.style.width = '100%'; }, 30);
+}
+function next() { clearInterval(timer); setSlide(cur+1); startAuto(); }
+function prev() { clearInterval(timer); setSlide(cur-1); startAuto(); }
+function go(n)  { clearInterval(timer); setSlide(n);     startAuto(); }
+function startAuto() { timer = setInterval(() => setSlide(cur+1), 4800); }
+setSlide(0); startAuto();
+
+// ── REVEAL ──────────────────────────────────────
+const revEls = document.querySelectorAll('.rev');
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('on'); revObs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+revEls.forEach(el => revObs.observe(el));
+
+// ── NAV SHADOW ──────────────────────────────────
+const nav = document.getElementById('mainnav');
+window.addEventListener('scroll', () => {
+  nav.style.boxShadow = window.scrollY > 50 ? '0 2px 18px rgba(0,0,0,.09)' : 'none';
+}, { passive:true });
+</script>
+
+</body>
+</html>
